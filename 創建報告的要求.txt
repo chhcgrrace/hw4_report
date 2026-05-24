@@ -1,0 +1,31 @@
+你好我的報告需求是這樣的
+
+報告需包含以下三項
+part 1. 兩張截圖
+test程式的截圖.jpg和使用camera程式的截圖.jpg
+-->已經在資料夾內
+part 2. Demo 展示影片(carema) 15%
+    從兩個模型中選擇較強的模型，寫一支程式將 carema 接收到的畫面接到模型上進行分類，並錄一段 demo 10 個手勢的短片
+    執行 10 次手勢辨識，且須包含以下手勢
+        石頭(Rock), 剪刀(Scissors), 布(Paper), 其他錯誤手勢 (Error)
+-->已經在資料夾內
+
+
+
+part 3. 報告 35%
+-->你要做撰寫的部分，記得把前面的test程式的截圖.jpg和使用camera程式的截圖.jpg也放入報告
+
+需自行找兩個模型架構修改 20%：已經做完，你需要在報告介紹使用什麼模型改了什麼，模型請看train資料夾內的
+train_svm.py、train_mobilenet.py
+
+
+至少需呈現 accuracy, precision, recall, F1-score：這部分已經有作，圖片是測試_mobilenet.jpg、測試_hog_svm.jpg
+
+需解釋更換模型原因及比較差異 15%：請幫我看train資料夾內的
+train_svm.py、train_mobilenet.py
+這兩個程式做比較以及差異說明
+
+需附上程式碼及 AI 協作對話：程式碼在資料夾，聊天紀錄也在資料夾
+
+
+並且完成報告後，請幫我重寫README去介紹整個資料夾的結構謝謝

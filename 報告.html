@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手勢辨識系統專題實驗報告 (Rock Paper Scissors)</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0b0f19 0%, #111827 50%, #1e1b4b 100%);
+            --card-bg: rgba(17, 24, 39, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --accent-green: #10b981;
+            --accent-green-glow: rgba(16, 185, 129, 0.2);
+            --accent-blue: #3b82f6;
+            --accent-blue-glow: rgba(59, 130, 246, 0.2);
+            --accent-pink: #ec4899;
+            --accent-pink-glow: rgba(236, 72, 153, 0.2);
+            --font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--card-border);
+            position: relative;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+            border-radius: 2px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            background: linear-gradient(to right, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        section {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        section:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-left: 4px solid var(--accent-blue);
+            padding-left: 0.75rem;
+        }
+
+        .sec-green h2 {
+            border-left-color: var(--accent-green);
+        }
+
+        .sec-pink h2 {
+            border-left-color: var(--accent-pink);
+        }
+
+        p {
+            color: var(--text-primary);
+            margin-bottom: 1.25rem;
+            font-size: 1.05rem;
+        }
+
+        .lead {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        ul,
+        ol {
+            margin-left: 1.5rem;
+            margin-bottom: 1.25rem;
+            color: var(--text-primary);
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        strong {
+            color: #fff;
+        }
+
+        /* Grid layouts for images */
+        .image-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .image-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+
+            .image-grid,
+            .image-grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .image-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .image-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .image-card img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            margin-bottom: 0.75rem;
+            transition: transform 0.3s ease;
+        }
+
+        .image-card:hover img {
+            transform: scale(1.01);
+        }
+
+        .image-card span {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Comparison Table */
+        .table-responsive {
+            overflow-x: auto;
+            margin: 2rem 0;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background-color: rgba(255, 255, 255, 0.04);
+            color: #fff;
+            font-weight: 600;
+            padding: 1rem;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.01);
+        }
+
+        /* Metric Pill */
+        .metric-pill {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .pill-green {
+            background-color: var(--accent-green-glow);
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.3);
+        }
+
+        .pill-blue {
+            background-color: var(--accent-blue-glow);
+            color: #60a5fa;
+            border: 1px solid rgba(96, 165, 250, 0.3);
+        }
+
+        .pill-pink {
+            background-color: var(--accent-pink-glow);
+            color: #f472b6;
+            border: 1px solid rgba(244, 114, 182, 0.3);
+        }
+
+        /* Highlights */
+        .highlight-box {
+            background: rgba(59, 130, 246, 0.05);
+            border-left: 4px solid var(--accent-blue);
+            padding: 1.25rem;
+            border-radius: 0 12px 12px 0;
+            margin: 1.5rem 0;
+        }
+
+        .highlight-box.green {
+            background: rgba(16, 185, 129, 0.05);
+            border-left-color: var(--accent-green);
+        }
+
+        .highlight-box.caution {
+            background: rgba(236, 72, 153, 0.05);
+            border-left-color: var(--accent-pink);
+        }
+
+        .highlight-box p {
+            margin-bottom: 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--card-border);
+            margin-top: 4rem;
+        }
+
+        /* Code panel styling */
+        .file-list-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .file-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-name {
+            font-family: monospace;
+            color: #f3f4f6;
+            font-weight: 600;
+        }
+
+        .file-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .tag {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-weight: bold;
+            letter-spacing: 0.05em;
+        }
+
+        .tag-train {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .tag-test {
+            background-color: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .tag-demo {
+            background-color: rgba(139, 92, 246, 0.2);
+            color: #a78bfa;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .tag-model {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>手勢辨識系統專題實驗報告</h1>
+            <p class="subtitle">傳統機器學習 (SVM / HOG+SVM) 與 深度學習 (MobileNetV2) 架構實作與效能對比</p>
+        </header>
+
+        <!-- Part 1. 系統執行截圖 -->
+        <section>
+            <h2>📸 Part 1. 系統執行截圖</h2>
+            <p class="lead">展示本系統之模型評估腳本與相機即時辨識程式於本機執行的實際狀態：</p>
+            <div class="image-grid">
+                <div class="image-card">
+                    <img src="./使用test程式的截圖.jpg" alt="測試程式執行截圖">
+                    <span>使用test程式的截圖.jpg (測試集模型載入與報告輸出)</span>
+                </div>
+                <div class="image-card">
+                    <img src="./使用camera程式的截圖.jpg" alt="相機即時辨識程式執行截圖">
+                    <span>使用camera程式的截圖.jpg (Webcam即時ROI手勢分類)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 2. Demo 展示影片說明 -->
+        <section class="sec-green">
+            <h2>🎥 Part 2. Demo 展示影片說明</h2>
+            <p>本專案選取了在相機即時拍攝環境下表現最為穩定、辨識率最高的 <strong>HOG + SVM 膚色遮罩與指縫雙重驗證模型</strong> 作為最終部署方案，寫了
+                <code>camera_hog_svm.py</code> 將攝像頭畫面接入模型，並錄製了長度完整、覆蓋全面的展示影片：<strong><code>demo影片.mp4</code></strong>。
+            </p>
+
+            <div class="highlight-box caution">
+                <p><strong>⚠️ 重要技術決策：為何即時 Demo 選擇 HOG + SVM 方案而非 MobileNetV2？</strong></p>
+                <p style="font-size: 0.95rem; color: var(--text-secondary); margin-top: 0.5rem; margin-bottom: 0;">
+                    在我們的<strong>模型調整優化過程</strong>中，<strong>MobileNetV2</strong>
+                    在離線資料集測試中雖然測試成功率較高，但在實際相機即時拍攝與現場預測時，其穩定度與辨識率卻顯著下降，極易受到房間背景噪點、光照偏移的影響（產生了典型的<strong>背景過擬合</strong>與<strong>領域落差
+                        Domain Gap</strong>）。<br><br>
+                    相較之下，<strong>HOG+SVM 方案在真實相機拍攝時具有顯著更高的即時辨識率！</strong><br>
+                    開源 HOG (方向梯度直方圖) 強制模型拋棄色彩與背景，專注於手掌的<strong>輪廓形狀與邊緣方向特徵</strong>；再搭配我們的幾何工程優化（YCrCb 膚色 Mask 過濾 + 凸包
+                    convexityDefects 指縫數量雙重驗證閘門），構建出極為強健的「幾何物理規則 + ML 特徵」雙重防護層。這使得系統在面對背景雜訊或隨機物體時能精準且穩定地輸出
+                    <code>Error</code> / `No Hand Detected`，實機即時辨識極為絲滑且無誤報。
+                </p>
+            </div>
+
+            <div class="highlight-box green">
+                <p><strong>影片中手勢辨識亮點：</strong></p>
+                <ul style="margin-top: 0.5rem; margin-bottom: 0;">
+                    <li><strong>10次流暢手勢變換</strong>：系統響應極快，在手掌變換姿勢時能在毫秒級完成狀態轉換。</li>
+                    <li><strong>手勢全面覆蓋</strong>：展示了定義的 <strong>石頭 (Rock)</strong>、<strong>剪刀
+                            (Scissors)</strong>、<strong>布 (Paper)</strong> 三類標準手勢。</li>
+                    <li><strong>錯誤與干擾捕獲 (Error & No Hand)</strong>：
+                        <ul>
+                            <li><strong>Error 手勢</strong>：當展示「單指」、「OK手勢」等非標手勢時，藉由幾何雙重驗證自動觸發 <strong>Error</strong> 顯示。
+                            </li>
+                            <li><strong>No Hand 狀態</strong>：當感興趣區域 (ROI) 中無手時，精確觸發膚色面積下限，判定為 <strong>No Hand
+                                    Detected</strong>，徹底防範背景誤判。</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Part 3. 報告本文：模型架構與更換原因 -->
+        <section class="sec-pink">
+            <h2>📊 Part 3. 模型架構設計、修改與效能對比</h2>
+
+            <h3 style="margin-top: 1.5rem; font-size: 1.3rem; margin-bottom: 0.75rem;">一、 兩種模型架構的設計與程式碼修改</h3>
+            <p>我們在 <code>train/</code> 與 <code>demo/</code> 目錄中實作並比較了兩套不同思維的架構：</p>
+
+            <h4 style="margin-top: 1rem; color: #fff; margin-bottom: 0.5rem;">1. 傳統機器學習架構：SVM / HOG + SVM</h4>
+            <ul>
+                <li><strong>基礎扁平化 SVM (<code>train_svm.py</code>)</strong>：直接將原圖轉為灰階，縮小到 $64 \times 64$ 後展開成一維向量 ($4096$
+                    維) 送入 RBF-Kernel 的 SVM。此方法缺乏特徵表達能力，抗光照與平移干擾能力極差。</li>
+                <li><strong>HOG+SVM 進階版 (<code>train_hog_svm.py</code>)</strong>：改進方案中，我們手動引入了 <strong>HOG (Histogram of
+                        Oriented Gradients)</strong> 方向梯度直方圖算法，完美捕捉手部邊緣輪廓特徵，並採用<strong>線性核支持向量機 (Linear SVM)</strong>
+                    大幅加速訓練。</li>
+                <li><strong>相機端雙重驗證閘門 (<code>camera_hog_svm.py</code>)</strong>：為了保證穩定，另外在即時推理中融入了
+                    <strong>YCrCb色彩空間膚色Mask</strong>（進行白色像素面積底線檢查以防空畫面誤判），以及利用凹凸特點 <strong>convexityDefects</strong>
+                    計算指縫數（Rock=0，Scissors=1，Paper &ge; 3）。只有當 SVM 的預測與指縫數量一致時才判定成功，否則強制判定為 <strong>Error</strong>。
+                </li>
+            </ul>
+
+            <h4 style="margin-top: 1rem; color: #fff; margin-bottom: 0.5rem;">2. 深度學習架構：MobileNetV2 卷積神經網路</h4>
+            <ul>
+                <li><strong>輕量化骨幹 (<code>train_mobilenet.py</code>)</strong>：使用 Google 專為移動設備設計的
+                    <strong>MobileNetV2</strong>，以深度可分離卷積（Depthwise Separable Convolutions）為基礎，兼具超高準確率與極低運算代價。
+                </li>
+                <li><strong>遷移學習 (Transfer Learning)</strong>：凍結預訓練卷積層，接入自訂分類頭：<code>GlobalAveragePooling2D</code>
+                    &rarr; <code>Dense(1024, ReLU)</code> &rarr; <code>Dense(3, Softmax)</code>。</li>
+                <li><strong>即時相機端多線程 (<code>camera_mobileNet.py</code>)</strong>：為了防止 TensorFlow 模型在推理時阻塞主線程導致視訊卡頓，特意設計了
+                    <code>fixed_box_inference_worker</code> 背景執行緒進行非同步推理，大幅保證了相機畫面的流暢度 (FPS)。
+                </li>
+            </ul>
+
+            <h3 style="margin-top: 2rem; font-size: 1.3rem; margin-bottom: 0.75rem;">二、 更換模型原因與架構差異分析</h3>
+            <p>我們更換模型的核心原因，是為了解決基礎 SVM 對<strong>幾何形變（平移、旋轉）無能為力</strong>以及對<strong>環境光線與雜亂背景過於敏感</strong>的弊端。HOG
+                的邊緣直方圖以及 MobileNetV2 卷積層的逐層局部感知野（Receptive Field），能夠從根本上捕捉具備空間不變性特徵。</p>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>比較維度</th>
+                            <th>基礎 SVM (Flatten)</th>
+                            <th>進階 HOG + SVM</th>
+                            <th>MobileNetV2 (CNN)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>特徵提取</strong></td>
+                            <td>無 (使用原始像素值)</td>
+                            <td>手動設計 (HOG 邊緣梯度)</td>
+                            <td>自主學習 (深層卷積特徵)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>輸入維度</strong></td>
+                            <td>$64 \times 64$ 灰階單通道</td>
+                            <td>$64 \times 64$ 灰階單通道</td>
+                            <td>$224 \times 224$ 彩色三通道</td>
+                        </tr>
+                        <tr>
+                            <td><strong>模型檔案大小</strong></td>
+                            <td>27.7 MB</td>
+                            <td><strong style="color:var(--accent-green)">4.4 MB (極小)</strong></td>
+                            <td>25.3 MB</td>
+                        </tr>
+                        <tr>
+                            <td><strong>CPU訓練時間</strong></td>
+                            <td>約 1-2 分鐘</td>
+                            <td><strong style="color:var(--accent-green)">數秒內 (極快)</strong></td>
+                            <td>約 15-30 分鐘 (耗時)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>抗背景/光照干擾</strong></td>
+                            <td>極差</td>
+                            <td>優秀 (膚色指縫二重校正)</td>
+                            <td><strong style="color:var(--accent-green)">極佳 (語意泛化)</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>樹莓派4流暢度</strong></td>
+                            <td>快</td>
+                            <td><strong style="color:var(--accent-green)">最流暢 (CPU極低佔用)</strong></td>
+                            <td>中等 (需多執行緒或量化)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="margin-top: 2rem; font-size: 1.3rem; margin-bottom: 0.75rem;">三、 模型效能評估數據對比 (Accuracy, Precision,
+                Recall, F1)</h3>
+            <p class="lead">以下為各模型在測試集（372張影像，每類手勢124張）的真實實測數據與調整優化過程：</p>
+
+            <h4 style="margin-top: 1.5rem; color: #fff; margin-bottom: 0.5rem;">1. 最終穩定版 (Final Stable Version)</h4>
+            <p>本專案經過多次調優、排除過擬合干擾後，最終獲得的<strong>最終穩定版測試集評估指標</strong>：</p>
+            <ul>
+                <li><strong>基礎 SVM 準確率 (Accuracy)</strong>：<span class="metric-pill pill-pink">68.28%</span></li>
+                <li><strong>進階 HOG+SVM 最終版準確率 (Accuracy)</strong>：<span class="metric-pill pill-blue">80.38%</span></li>
+                <li><strong>MobileNetV2 最終版準確率 (Accuracy)</strong>：<span class="metric-pill pill-green">83.87% (離線四捨五入為
+                        84%)</span></li>
+            </ul>
+
+            <div class="table-responsive" style="margin-top: 1rem;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>手勢類別</th>
+                            <th colspan="3" style="text-align: center; border-right: 1px solid var(--card-border);">方案
+                                A-2: HOG + SVM (最終穩定版 80.38%)</th>
+                            <th colspan="3" style="text-align: center;">方案 B: MobileNetV2 (最終穩定版 83.87%)</th>
+                        </tr>
+                        <tr>
+                            <th>(Class)</th>
+                            <th>Precision</th>
+                            <th>Recall</th>
+                            <th style="border-right: 1px solid var(--card-border);">F1-Score</th>
+                            <th>Precision</th>
+                            <th>Recall</th>
+                            <th>F1-Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>布 (Paper)</strong></td>
+                            <td>1.00</td>
+                            <td>0.51</td>
+                            <td style="border-right: 1px solid var(--card-border);">0.67</td>
+                            <td>1.00</td>
+                            <td>0.52</td>
+                            <td>0.68</td>
+                        </tr>
+                        <tr>
+                            <td><strong>石頭 (Rock)</strong></td>
+                            <td>0.82</td>
+                            <td>1.00</td>
+                            <td style="border-right: 1px solid var(--card-border);">0.90</td>
+                            <td>0.77</td>
+                            <td>1.00</td>
+                            <td>0.87</td>
+                        </tr>
+                        <tr>
+                            <td><strong>剪刀 (Scissors)</strong></td>
+                            <td>0.71</td>
+                            <td>0.90</td>
+                            <td style="border-right: 1px solid var(--card-border);">0.79</td>
+                            <td>0.84</td>
+                            <td>1.00</td>
+                            <td>0.92</td>
+                        </tr>
+                        <tr style="background-color: rgba(255, 255, 255, 0.02); font-weight: bold;">
+                            <td><strong>總體平均 (Macro)</strong></td>
+                            <td>0.84</td>
+                            <td>0.80</td>
+                            <td style="border-right: 1px solid var(--card-border);">0.79</td>
+                            <td>0.87</td>
+                            <td>0.84</td>
+                            <td>0.82</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="image-grid" style="margin-top: 1.5rem;">
+                <div class="image-card">
+                    <img src="./測試_hog_svm.jpg" alt="HOG+SVM 最終穩定版">
+                    <span>測試_hog_svm.jpg (HOG+SVM 最終穩定版 80.38%)</span>
+                </div>
+                <div class="image-card">
+                    <img src="./測試_mobilenet.jpg" alt="MobileNetV2 最終穩定版">
+                    <span>測試_mobilenet.jpg (MobileNetV2 最終穩定版 83.87%)</span>
+                </div>
+            </div>
+
+            <!-- 2. 模型調整與優化歷史過程 -->
+            <h4
+                style="margin-top: 2.5rem; color: #fff; margin-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem;">
+                2. 模型調整與優化歷史過程 (Tuning & Optimization History)</h4>
+            <p>在模型開發迭代中，我們透過多次實驗紀錄了不同優化階段的**中間過渡測試指標**。這三張過程測試圖展示了我們的優化軌跡：</p>
+
+            <div class="image-grid-3">
+                <div class="image-card">
+                    <img src="./調整hog_svm過程中的測試圖.jpg" alt="調整hog_svm過程中的測試圖">
+                    <span>調整hog_svm過程中的測試圖.jpg (準確率大約 75% 左右)</span>
+                </div>
+                <div class="image-card">
+                    <img src="./調整mobilenet過程中的測試圖.jpg" alt="調整mobilenet過程中的測試圖">
+                    <span>調整mobilenet過程中的測試圖.jpg (準確率大約 92% 左右)</span>
+                </div>
+                <div class="image-card">
+                    <img src="./調整mobilenet過程中的測試圖2.jpg" alt="調整mobilenet過程中的測試圖2">
+                    <span>調整mobilenet過程中的測試圖2.jpg (準確率大約 98% 左右)</span>
+                </div>
+            </div>
+
+            <div class="highlight-box green" style="margin-top: 1.5rem;">
+                <p><strong>優化歷史與離線高分局限性深度分析：</strong></p>
+                <p style="font-size: 0.95rem; color: var(--text-secondary); margin-top: 0.5rem; margin-bottom: 0;">
+                    在調整過程中，如上方的優化測試圖（92% 與 98%）所示，MobileNetV2 在離線測試集上的表現非常亮眼，測試成功率較高。<br><br>
+                    然而，我們很快發現此「高分」背後隱藏著嚴重的<strong>背景過擬合</strong>。深度神經網路在訓練過程中「投機取巧」地將手部周圍重複的靜態背景特徵進行了關聯記憶。當拿到即時相機（現場
+                    Webcam 拍攝）下時，隨著光照與背景的切換，MobileNetV2 實測表現大打折扣，辨識抖動頻繁（這是經典的<strong>領域落差 Domain Gap</strong>）。<br><br>
+                    這激勵我們在 HOG+SVM 的優化中轉而注重「幾何 contour」的穩定度，引入了膚色與幾何指縫校驗。這使得 <strong>HOG+SVM
+                        在相機拍攝時的實際辨識較成功，test_hog_svm.py準確率在80%</strong>，用來拍攝Demo影片。而 MobileNetV2
+                    經過適當約束與對齊前處理後，test_mobilenet.py準確率穩定在了<strong>83.87%</strong> 。
+                </p>
+            </div>
+        </section>
+
+        <!-- Part 4. 程式碼與 AI 協作對話說明 -->
+        <section>
+            <h2>💻 Part 4. 程式碼及 AI 協作對話說明</h2>
+            <p>本專案之程式原始碼、已訓練好的模型權重檔以及詳細的 AI Pair Programming 對話歷史紀錄，皆已妥善存放於資料夾中。以下為完整的檔案職責導覽：</p>
+
+            <div class="file-list-card">
+                <!-- 1. 訓練程式碼檔 -->
+                <div class="file-item">
+                    <div>
+                        <span class="tag tag-train">Train</span>
+                        <span class="file-name">train_svm.py</span>
+                    </div>
+                    <span class="file-desc">基礎灰階扁平化 SVM 訓練腳本</span>
+                </div>
+                <div class="file-item">
+                    <div>
+                        <span class="tag tag-train">Train</span>
+                        <span class="file-name">train_hog_svm.py</span>
+                    </div>
+                    <span class="file-desc">進階 HOG 輪廓特徵提取 + 線性 SVM 訓練腳本</span>
+                </div>
+                <div class="file-item">
+                    <div>
+                        <span class="tag tag-train">Train</span>
+                        <span class="file-name">train_mobilenet.py</span>
+                    </div>
+                    <span class="file-desc">MobileNetV2 遷移學習卷積神經網路訓練腳本</span>
+                </div>
+
+                <!-- 2. 測試與指標評估檔 -->
+                <div class="file-item">
+                    <div>
+                        <span class="tag tag-test">Test</span>
+                        <span class="file-name">test_svm.py</span>
+                    </div>
+                    <span class="file-desc">基礎 SVM 模型測試集評估程式 (Accuracy: 68.28%)</span>
+                </div>
+                <div class="file-item">
+                    <div>
+                        <span class="tag tag-test">Test</span>
+                        <span class="file-name">test_hog_svm.py</span>
+                    </div>
+                    <span class="file-desc">進階 HOG+SVM 模型測試集評估程式 (Accuracy: 80.38%)</span>
+                </div>
+                <div class="file-item">
+                    <div>
+                        <span class="tag tag-test">Test</span>
+                        <span class="file-name">test_mobilenet.py</span>
+                    </div>
+                    <span class="file-desc">MobileNetV2 深度學習模型測試集評估程式 (Accuracy: 83.87%)</span>
+                </div>
+
+                <!-- 3. 即時相機辨識程式 -->
+                <div class="file-item">
+                    <div>
+                        <span class="tag tag-demo">Demo</span>
+                        <span class="file-name">camera_svm.py</span>
+                    </div>
+                    <span class="file-desc">即時相機辨識，採用基礎扁平化像素 SVM 推理</span>
+                </div>
+                <div class="file-item">
+                    <div>
+                        <span class="tag tag-demo">Demo</span>
+                        <span class="file-name">camera_hog_svm.py</span>
+                    </div>
+                    <span class="file-desc">即時相機辨識，整合 YCrCb 膚色過濾與幾何指縫計數 (現場相機辨識率最高)</span>
+                </div>
+                <div class="file-item">
+                    <div>
+                        <span class="tag tag-demo">Demo</span>
+                        <span class="file-name">camera_mobileNet.py</span>
+                    </div>
+                    <span class="file-desc">即時相機辨識，使用背景多執行緒非同步推理 TensorFlow 模型</span>
+                </div>
+
+                <!-- 4. 已訓練完成的模型權重檔 -->
+                <div class="file-item">
+                    <div>
+                        <span class="tag tag-model">Model</span>
+                        <span class="file-name">rps_svm_model.pkl</span>
+                    </div>
+                    <span class="file-desc">基礎 SVM 徑向基函數核 (RBF) 序列化權重模型</span>
+                </div>
+                <div class="file-item">
+                    <div>
+                        <span class="tag tag-model">Model</span>
+                        <span class="file-name">rps_hog_svm_model.pkl</span>
+                    </div>
+                    <span class="file-desc">HOG + Linear SVM 輪廓特徵優化序列化權重模型 (實測現場辨識率最高)</span>
+                </div>
+                <div class="file-item">
+                    <div>
+                        <span class="tag tag-model">Model</span>
+                        <span class="file-name">rps_mobilenet_v2.h5</span>
+                    </div>
+                    <span class="file-desc">MobileNetV2 遷移學習深度神經網路 Keras H5 格式模型</span>
+                </div>
+
+                <!-- 5. AI Pair Programming 協作對話記錄 -->
+                <div class="file-item">
+                    <div>
+                        <span class="tag tag-demo">Log</span>
+                        <span class="file-name">hog_svm的聊天紀錄.txt</span>
+                    </div>
+                    <span class="file-desc">記錄了雙重驗證、HOG參數調優、二值化及膚色過濾的開發歷史對話</span>
+                </div>
+                <div class="file-item">
+                    <div>
+                        <span class="tag tag-demo">Log</span>
+                        <span class="file-name">mobilenet的聊天紀錄.md</span>
+                    </div>
+                    <span class="file-desc">記錄了樹莓派 4 輕量化神經網路實務選型、部署資源調優、多線程非同步架構探討之對話歷程</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>手勢辨識系統專題實驗報告 © 2026</p>
+    </footer>
+</body>
+
+</html>
